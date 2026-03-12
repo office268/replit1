@@ -13,7 +13,7 @@ const TAVILY_API_URL = "https://api.tavily.com/search";
 
 interface SearchOptions {
   maxResults?: number;
-  searchDepth?: string;
+  searchDepth?: "basic" | "advanced";
   siteFilter?: string;
 }
 
