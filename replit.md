@@ -91,6 +91,17 @@ Generated Zod schemas from the OpenAPI spec (e.g. `HealthCheckResponse`). Used b
 
 Generated React Query hooks and fetch client from the OpenAPI spec (e.g. `useHealthCheck`, `healthCheck`).
 
+### `artifacts/search-agent` (`@workspace/search-agent`)
+
+React + Vite frontend for the AI search agent. Hebrew RTL interface with chat UI, conversation sidebar, and welcome screen.
+
+- **Chat input** includes a collapsible settings panel (gear icon) with search parameter controls:
+  - Site filter (preset sites or custom domain)
+  - Max results (3, 5, 10)
+  - Search depth (basic/advanced)
+- These params are sent in the POST body to the messages endpoint and forwarded to Tavily API.
+- Uses `framer-motion` for settings panel animation.
+
 ### `scripts` (`@workspace/scripts`)
 
 Utility scripts package. Each script is a `.ts` file in `src/` with a corresponding npm script in `package.json`. Run scripts via `pnpm --filter @workspace/scripts run <script>`. Scripts can import any workspace package (e.g., `@workspace/db`) by adding it as a dependency in `scripts/package.json`.

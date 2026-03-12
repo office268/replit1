@@ -88,6 +88,14 @@ export const SendOpenaiMessageParams = zod.object({
   id: zod.coerce.number(),
 });
 
+export const sendOpenaiMessageBodyMaxResultsDefault = 5;
+export const sendOpenaiMessageBodySearchDepthDefault = `basic`;
+
 export const SendOpenaiMessageBody = zod.object({
   content: zod.string(),
+  siteFilter: zod.string().optional(),
+  maxResults: zod.number().default(sendOpenaiMessageBodyMaxResultsDefault),
+  searchDepth: zod
+    .enum(["basic", "advanced"])
+    .default(sendOpenaiMessageBodySearchDepthDefault),
 });

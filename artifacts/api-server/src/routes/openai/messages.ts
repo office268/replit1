@@ -11,7 +11,13 @@ const router: IRouter = Router();
 const MAX_ITERATIONS = 5;
 const TAVILY_API_URL = "https://api.tavily.com/search";
 
-async function tavilySearch(query: string): Promise<string> {
+interface SearchOptions {
+  maxResults?: number;
+  searchDepth?: string;
+  siteFilter?: string;
+}
+
+async function tavilySearch(query: string, options: SearchOptions = {}): Promise<string> {
   const apiKey = process.env.TAVILY_API_KEY;
   if (!apiKey) {
     return JSON.stringify({ error: "TAVILY_API_KEY not set", results: [] });
@@ -23,8 +29,9 @@ async function tavilySearch(query: string): Promise<string> {
       body: JSON.stringify({
         api_key: apiKey,
         query,
-        search_depth: "basic",
-        max_results: 5,
+        search_depth: options.searchDepth ?? "basic",
+        max_results: options.maxResults ?? 5,
+        include_domains: options.siteFilter ? [options.siteFilter] : undefined,
         include_answer: true,
       }),
     });
@@ -76,6 +83,12 @@ router.post("/conversations/:id/messages", async (req, res) => {
 
   try {
     const body = SendOpenaiMessageBody.parse(req.body);
+
+    const searchOptions: SearchOptions = {
+      maxResults: body.maxResults,
+      searchDepth: body.searchDepth,
+      siteFilter: body.siteFilter,
+    };
 
     const [conv] = await db
       .select()
@@ -155,7 +168,7 @@ router.post("/conversations/:id/messages", async (req, res) => {
               iteration,
               query: args.query,
             });
-            const searchResult = await tavilySearch(args.query);
+            const searchResult = await tavilySearch(args.query, searchOptions);
             toolResults.push({
               role: "tool",
               tool_call_id: toolCall.id,

@@ -10,13 +10,19 @@ export type SearchStatus = {
   query: string;
 };
 
+export type SearchParams = {
+  siteFilter?: string;
+  maxResults: number;
+  searchDepth: "basic" | "advanced";
+};
+
 export function useChatStream(conversationId: number) {
   const [isStreaming, setIsStreaming] = useState(false);
   const [streamingText, setStreamingText] = useState('');
   const [searchStatus, setSearchStatus] = useState<SearchStatus | null>(null);
   const queryClient = useQueryClient();
 
-  const sendMessage = useCallback(async (content: string) => {
+  const sendMessage = useCallback(async (content: string, params?: SearchParams) => {
     setIsStreaming(true);
     setStreamingText('');
     setSearchStatus(null);
@@ -46,7 +52,12 @@ export function useChatStream(conversationId: number) {
       const res = await fetch(`/api/openai/conversations/${conversationId}/messages`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ content })
+        body: JSON.stringify({
+          content,
+          ...(params?.siteFilter ? { siteFilter: params.siteFilter } : {}),
+          ...(params?.maxResults ? { maxResults: params.maxResults } : {}),
+          ...(params?.searchDepth ? { searchDepth: params.searchDepth } : {}),
+        })
       });
 
       if (!res.body) throw new Error('No stream body available');

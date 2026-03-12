@@ -27,8 +27,19 @@ export interface CreateOpenaiConversationBody {
   title: string;
 }
 
+export type SendOpenaiMessageBodySearchDepth =
+  (typeof SendOpenaiMessageBodySearchDepth)[keyof typeof SendOpenaiMessageBodySearchDepth];
+
+export const SendOpenaiMessageBodySearchDepth = {
+  basic: "basic",
+  advanced: "advanced",
+} as const;
+
 export interface SendOpenaiMessageBody {
   content: string;
+  siteFilter?: string;
+  maxResults?: number;
+  searchDepth?: SendOpenaiMessageBodySearchDepth;
 }
 
 export interface OpenaiConversationWithMessages {

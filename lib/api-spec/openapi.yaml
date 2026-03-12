@@ -195,6 +195,15 @@ components:
       properties:
         content:
           type: string
+        siteFilter:
+          type: string
+        maxResults:
+          type: integer
+          default: 5
+        searchDepth:
+          type: string
+          enum: [basic, advanced]
+          default: basic
       required:
         - content
     OpenaiConversationWithMessages:

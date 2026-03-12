@@ -5,7 +5,11 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+import type { SendOpenaiMessageBodySearchDepth } from "./sendOpenaiMessageBodySearchDepth";
 
 export interface SendOpenaiMessageBody {
   content: string;
+  siteFilter?: string;
+  maxResults?: number;
+  searchDepth?: SendOpenaiMessageBodySearchDepth;
 }
