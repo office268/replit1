@@ -11,6 +11,7 @@ interface ChatInputProps {
 
 const SITE_PRESETS = [
   { value: "", label: "כל האינטרנט" },
+  { value: "google.com", label: "Google" },
   { value: "wikipedia.org", label: "Wikipedia" },
   { value: "ynet.co.il", label: "Ynet" },
   { value: "walla.co.il", label: "Walla" },

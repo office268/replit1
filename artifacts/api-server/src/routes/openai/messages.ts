@@ -85,10 +85,14 @@ router.post("/conversations/:id/messages", async (req, res) => {
     const body = SendOpenaiMessageBody.parse(req.body);
 
     const clampedMaxResults = Math.min(Math.max(body.maxResults ?? 5, 1), 20);
+    let normalizedSite = body.siteFilter?.trim();
+    if (normalizedSite) {
+      normalizedSite = normalizedSite.replace(/^https?:\/\//, "").replace(/\/.*$/, "");
+    }
     const searchOptions: SearchOptions = {
       maxResults: clampedMaxResults,
       searchDepth: body.searchDepth,
-      siteFilter: body.siteFilter,
+      siteFilter: normalizedSite || undefined,
     };
 
     const [conv] = await db
