@@ -84,8 +84,9 @@ router.post("/conversations/:id/messages", async (req, res) => {
   try {
     const body = SendOpenaiMessageBody.parse(req.body);
 
+    const clampedMaxResults = Math.min(Math.max(body.maxResults ?? 5, 1), 20);
     const searchOptions: SearchOptions = {
-      maxResults: body.maxResults,
+      maxResults: clampedMaxResults,
       searchDepth: body.searchDepth,
       siteFilter: body.siteFilter,
     };

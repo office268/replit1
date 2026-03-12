@@ -9,7 +9,14 @@ import type { SendOpenaiMessageBodySearchDepth } from "./sendOpenaiMessageBodySe
 
 export interface SendOpenaiMessageBody {
   content: string;
+  /** Domain to restrict search results to (e.g. "wikipedia.org") */
   siteFilter?: string;
+  /**
+   * Maximum number of search results to return
+   * @minimum 1
+   * @maximum 20
+   */
   maxResults?: number;
+  /** Search depth - basic is faster, advanced is more thorough */
   searchDepth?: SendOpenaiMessageBodySearchDepth;
 }

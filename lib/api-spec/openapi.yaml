@@ -197,13 +197,18 @@ components:
           type: string
         siteFilter:
           type: string
+          description: Domain to restrict search results to (e.g. "wikipedia.org")
         maxResults:
           type: integer
+          minimum: 1
+          maximum: 20
           default: 5
+          description: Maximum number of search results to return
         searchDepth:
           type: string
           enum: [basic, advanced]
           default: basic
+          description: Search depth - basic is faster, advanced is more thorough
       required:
         - content
     OpenaiConversationWithMessages:

@@ -6,6 +6,9 @@
  * OpenAPI spec version: 0.1.0
  */
 
+/**
+ * Search depth - basic is faster, advanced is more thorough
+ */
 export type SendOpenaiMessageBodySearchDepth =
   (typeof SendOpenaiMessageBodySearchDepth)[keyof typeof SendOpenaiMessageBodySearchDepth];
 

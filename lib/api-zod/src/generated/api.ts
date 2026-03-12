@@ -89,13 +89,24 @@ export const SendOpenaiMessageParams = zod.object({
 });
 
 export const sendOpenaiMessageBodyMaxResultsDefault = 5;
+export const sendOpenaiMessageBodyMaxResultsMax = 20;
+
 export const sendOpenaiMessageBodySearchDepthDefault = `basic`;
 
 export const SendOpenaiMessageBody = zod.object({
   content: zod.string(),
-  siteFilter: zod.string().optional(),
-  maxResults: zod.number().default(sendOpenaiMessageBodyMaxResultsDefault),
+  siteFilter: zod
+    .string()
+    .optional()
+    .describe('Domain to restrict search results to (e.g. \"wikipedia.org\")'),
+  maxResults: zod
+    .number()
+    .min(1)
+    .max(sendOpenaiMessageBodyMaxResultsMax)
+    .default(sendOpenaiMessageBodyMaxResultsDefault)
+    .describe("Maximum number of search results to return"),
   searchDepth: zod
     .enum(["basic", "advanced"])
-    .default(sendOpenaiMessageBodySearchDepthDefault),
+    .default(sendOpenaiMessageBodySearchDepthDefault)
+    .describe("Search depth - basic is faster, advanced is more thorough"),
 });
