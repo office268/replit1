@@ -5,9 +5,14 @@ import { useChatStream } from "@/hooks/use-chat-stream";
 import { MessageBubble } from "@/components/chat/MessageBubble";
 import { ChatInput } from "@/components/chat/ChatInput";
 import { Loader2, Search as SearchIcon } from "lucide-react";
+import { cn } from "@/lib/utils";
 import { motion, AnimatePresence } from "framer-motion";
 
-export function ChatPage() {
+interface ChatPageProps {
+  hideMobileHeader?: boolean;
+}
+
+export function ChatPage({ hideMobileHeader }: ChatPageProps) {
   const { id } = useParams<{ id: string }>();
   const conversationId = parseInt(id || "0", 10);
   
@@ -46,9 +51,12 @@ export function ChatPage() {
   }
 
   return (
-    <div className="flex-1 flex flex-col h-screen overflow-hidden bg-background relative">
-      {/* Header */}
-      <header className="h-16 shrink-0 border-b border-border/50 bg-background/80 backdrop-blur-md flex items-center px-6 sticky top-0 z-10">
+    <div className="flex-1 flex flex-col overflow-hidden bg-background relative">
+      {/* Header - hidden on mobile when MobileHeader is used */}
+      <header className={cn(
+        "h-16 shrink-0 border-b border-border/50 bg-background/80 backdrop-blur-md flex items-center px-6 sticky top-0 z-10",
+        hideMobileHeader && "hidden md:flex"
+      )}>
         <h2 className="font-display font-medium text-foreground truncate">{conversation.title}</h2>
       </header>
 

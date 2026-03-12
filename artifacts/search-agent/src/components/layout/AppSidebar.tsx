@@ -1,5 +1,5 @@
 import { Link, useLocation } from "wouter";
-import { Plus, MessageSquare, Trash2, Search, Zap } from "lucide-react";
+import { Plus, MessageSquare, Trash2, Search, Zap, X } from "lucide-react";
 import { useListOpenaiConversations, useCreateOpenaiConversation, useDeleteOpenaiConversation } from "@workspace/api-client-react";
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
@@ -7,9 +7,11 @@ import { motion, AnimatePresence } from "framer-motion";
 
 interface AppSidebarProps {
   currentConversationId?: number;
+  isOpen?: boolean;
+  onClose?: () => void;
 }
 
-export function AppSidebar({ currentConversationId }: AppSidebarProps) {
+export function AppSidebar({ currentConversationId, isOpen, onClose }: AppSidebarProps) {
   const [, setLocation] = useLocation();
   const { data: conversations, isLoading } = useListOpenaiConversations();
   const createMutation = useCreateOpenaiConversation();
@@ -19,6 +21,7 @@ export function AppSidebar({ currentConversationId }: AppSidebarProps) {
     try {
       const newConv = await createMutation.mutateAsync({ data: { title: "שיחה חדשה" } });
       setLocation(`/chat/${newConv.id}`);
+      onClose?.();
     } catch (e) {
       console.error("Failed to create conversation", e);
     }
@@ -35,20 +38,31 @@ export function AppSidebar({ currentConversationId }: AppSidebarProps) {
     }
   };
 
-  return (
-    <div className="w-72 bg-sidebar border-e border-sidebar-border flex flex-col h-screen shrink-0 relative z-20 shadow-[4px_0_24px_rgba(0,0,0,0.2)]">
-      {/* Brand Header */}
+  const handleConversationClick = () => {
+    onClose?.();
+  };
+
+  const sidebarContent = (
+    <div className={cn(
+      "bg-sidebar border-e border-sidebar-border flex flex-col h-screen shrink-0 relative z-30",
+      "w-72 shadow-[4px_0_24px_rgba(0,0,0,0.2)]"
+    )}>
       <div className="p-5 flex items-center gap-3">
         <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-accent flex items-center justify-center shadow-lg shadow-primary/20">
           <Zap className="w-5 h-5 text-white" />
         </div>
-        <div>
+        <div className="flex-1">
           <h1 className="font-display font-semibold text-lg text-sidebar-foreground">סוכן חיפוש AI</h1>
           <p className="text-xs text-muted-foreground">מופעל ע״י Tavily & GPT</p>
         </div>
+        <button
+          onClick={onClose}
+          className="md:hidden p-2 rounded-lg text-muted-foreground hover:bg-sidebar-accent/50 transition-colors"
+        >
+          <X className="w-5 h-5" />
+        </button>
       </div>
 
-      {/* New Chat Button */}
       <div className="px-4 pb-4">
         <button
           onClick={handleNewConversation}
@@ -64,7 +78,6 @@ export function AppSidebar({ currentConversationId }: AppSidebarProps) {
         </button>
       </div>
 
-      {/* Conversations List */}
       <div className="flex-1 overflow-y-auto px-2 pb-4 space-y-1">
         <h2 className="px-3 text-xs font-medium text-sidebar-foreground/50 mb-2 mt-4 uppercase tracking-wider">
           היסטוריית שיחות
@@ -94,6 +107,7 @@ export function AppSidebar({ currentConversationId }: AppSidebarProps) {
                 >
                   <Link 
                     href={`/chat/${conv.id}`}
+                    onClick={handleConversationClick}
                     className={cn(
                       "group flex items-center gap-3 w-full p-3 rounded-xl transition-all duration-200",
                       isActive 
@@ -126,5 +140,37 @@ export function AppSidebar({ currentConversationId }: AppSidebarProps) {
         )}
       </div>
     </div>
+  );
+
+  return (
+    <>
+      <div className="hidden md:block">
+        {sidebarContent}
+      </div>
+
+      <AnimatePresence>
+        {isOpen && (
+          <>
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              className="fixed inset-0 bg-black/60 z-20 md:hidden"
+              onClick={onClose}
+            />
+            <motion.div
+              initial={{ x: "100%" }}
+              animate={{ x: 0 }}
+              exit={{ x: "100%" }}
+              transition={{ type: "spring", damping: 25, stiffness: 300 }}
+              className="fixed inset-y-0 right-0 z-30 md:hidden"
+            >
+              {sidebarContent}
+            </motion.div>
+          </>
+        )}
+      </AnimatePresence>
+    </>
   );
 }
