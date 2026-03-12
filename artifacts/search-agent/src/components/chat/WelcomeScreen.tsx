@@ -19,26 +19,26 @@ export function WelcomeScreen() {
   ];
 
   return (
-    <div className="flex-1 flex items-center justify-center bg-background/50 relative overflow-hidden">
+    <div className="flex-1 overflow-y-auto bg-background/50 relative">
       {/* Decorative background glow */}
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-primary/5 rounded-full blur-[120px] pointer-events-none" />
       
-      <div className="max-w-2xl w-full px-6 relative z-10 flex flex-col items-center text-center">
+      <div className="max-w-2xl w-full mx-auto px-6 py-8 md:py-0 md:min-h-full md:flex md:flex-col md:items-center md:justify-center relative z-10 flex flex-col items-center text-center">
         <motion.div 
           initial={{ scale: 0.8, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
           transition={{ duration: 0.5, ease: "easeOut" }}
-          className="w-24 h-24 rounded-3xl bg-gradient-to-br from-primary to-accent flex items-center justify-center shadow-2xl shadow-primary/20 mb-8 relative"
+          className="w-16 h-16 md:w-24 md:h-24 rounded-2xl md:rounded-3xl bg-gradient-to-br from-primary to-accent flex items-center justify-center shadow-2xl shadow-primary/20 mb-6 md:mb-8 relative"
         >
-          <div className="absolute inset-0 bg-white/20 rounded-3xl animate-pulse" />
-          <Search className="w-10 h-10 text-white relative z-10" />
+          <div className="absolute inset-0 bg-white/20 rounded-2xl md:rounded-3xl animate-pulse" />
+          <Search className="w-7 h-7 md:w-10 md:h-10 text-white relative z-10" />
         </motion.div>
 
         <motion.h2 
           initial={{ y: 20, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           transition={{ duration: 0.5, delay: 0.1 }}
-          className="text-4xl font-display font-bold text-foreground mb-4"
+          className="text-3xl md:text-4xl font-display font-bold text-foreground mb-4"
         >
           איך אפשר לעזור לך היום?
         </motion.h2>
@@ -47,7 +47,7 @@ export function WelcomeScreen() {
           initial={{ y: 20, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           transition={{ duration: 0.5, delay: 0.2 }}
-          className="text-lg text-muted-foreground mb-12 max-w-lg"
+          className="text-base md:text-lg text-muted-foreground mb-8 md:mb-12 max-w-lg"
         >
           אני סוכן בינה מלאכותית המחובר לאינטרנט. שאל אותי כל שאלה ואחפש עבורך את התשובה העדכנית ביותר.
         </motion.p>
@@ -56,7 +56,7 @@ export function WelcomeScreen() {
           initial={{ y: 20, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           transition={{ duration: 0.5, delay: 0.3 }}
-          className="grid sm:grid-cols-3 gap-4 w-full mb-12"
+          className="grid grid-cols-1 sm:grid-cols-3 gap-4 w-full mb-8 md:mb-12"
         >
           {features.map((feat, i) => (
             <div key={i} className="bg-card border border-border/50 rounded-2xl p-5 text-start shadow-sm hover:border-primary/30 transition-colors">
