@@ -103,8 +103,9 @@ router.post("/conversations/:id/messages", async (req, res) => {
     const systemPrompt = `אתה סוכן AI חכם ומועיל שמתמחה בחיפוש מידע עדכני מהאינטרנט. 
 יש לך גישה לכלי חיפוש אינטרנטי. השתמש בו כדי לספק מידע מדויק ועדכני.
 ענה תמיד בעברית אלא אם המשתמש ביקש בשפה אחרת.
-בסוף התשובה, כלול מקורות כקישורים בפורמט markdown: [כותרת](url).
-לאחר שאספת מספיק מידע, ספק תשובה מקיפה וברורה.`;
+בסוף התשובה, ציין מקורות כקישורים בפורמט: [domain.com](url).
+השתמש אך ורק בשם הדומיין כטקסט הקישור, לא בכותרת המאמר.
+אל תוסיף כותרת "מקורות מרוכזים" — פשוט הוסף את הקישורים בסוף התשובה.`;
 
     const chatMessages: OpenAI.Chat.Completions.ChatCompletionMessageParam[] =
       [
@@ -186,28 +187,10 @@ router.post("/conversations/:id/messages", async (req, res) => {
         }
       }
     } else {
-      const stream = await openai.chat.completions.create({
-        model: "gpt-5.2",
-        max_completion_tokens: 8192,
-        messages: [
-          ...chatMessages,
-          { role: "assistant", content: finalAnswer },
-          {
-            role: "user",
-            content:
-              "נסח את התשובה הסופית בצורה ברורה ומסוכמת עם ציון מקורות כקישורים.",
-          },
-        ],
-        stream: true,
-      });
-
-      finalAnswer = "";
-      for await (const chunk of stream) {
-        const content = chunk.choices[0]?.delta?.content;
-        if (content) {
-          finalAnswer += content;
-          sendEvent({ content });
-        }
+      const chunkSize = 12;
+      for (let i = 0; i < finalAnswer.length; i += chunkSize) {
+        const chunk = finalAnswer.slice(i, i + chunkSize);
+        sendEvent({ content: chunk });
       }
     }
 
