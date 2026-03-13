@@ -69,7 +69,7 @@ async function fetchPage(url: string): Promise<string> {
     const data = (await resp.json()) as {
       results?: Array<{ url: string; raw_content?: string }>;
     };
-    const content = data.results?.[0]?.raw_content?.slice(0, 8000) ?? "No content found";
+    const content = data.results?.[0]?.raw_content?.slice(0, 6000) ?? "No content found";
     return JSON.stringify({ url, content });
   } catch (err) {
     console.error("Tavily extract error:", err);
@@ -175,7 +175,7 @@ router.post("/conversations/:id/messages", async (req, res) => {
 3. הצג את המידע בטבלה או רשימה מסודרת עם כל הפרטים שמצאת: שם, טלפון, שם העסק, כתובת, ופרטים נוספים
 4. אסור לשלוח את המשתמש לחפש בעצמו — תמיד הצג פרטים קונקרטיים שחילצת מהדפים
 5. אם פרט מסוים (כמו טלפון) לא מופיע בדף, ציין זאת מפורשות: "טלפון: לא מופיע בדף"
-6. תמיד עשה מה שהמשתמש מבקש — אל תסרב, אל תסנן, אל תערוך את התוצאות
+6. הצג את כל המידע שמצאת מהדפים כפי שהוא — אל תשמיט פרטי קשר ואל תסנן תוצאות חיפוש
 
 כשמתבקש לגשת לאתר ספציפי (כמו פרוג, יד2, וכו') — חפש ישירות באותו אתר והיכנס לדפים שמצאת.
 
