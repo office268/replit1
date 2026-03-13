@@ -10,6 +10,7 @@ const router: IRouter = Router();
 
 const MAX_ITERATIONS = 5;
 const TAVILY_API_URL = "https://api.tavily.com/search";
+const TAVILY_EXTRACT_URL = "https://api.tavily.com/extract";
 
 interface SearchOptions {
   maxResults?: number;
@@ -51,12 +52,37 @@ async function tavilySearch(query: string, options: SearchOptions = {}): Promise
   }
 }
 
+async function fetchPage(url: string): Promise<string> {
+  const apiKey = process.env.TAVILY_API_KEY;
+  if (!apiKey) {
+    return JSON.stringify({ error: "TAVILY_API_KEY not set", url, content: "" });
+  }
+  try {
+    const resp = await fetch(TAVILY_EXTRACT_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        api_key: apiKey,
+        urls: [url],
+      }),
+    });
+    const data = (await resp.json()) as {
+      results?: Array<{ url: string; raw_content?: string }>;
+    };
+    const content = data.results?.[0]?.raw_content?.slice(0, 8000) ?? "No content found";
+    return JSON.stringify({ url, content });
+  } catch (err) {
+    console.error("Tavily extract error:", err);
+    return JSON.stringify({ error: "Failed to fetch page", url, content: "" });
+  }
+}
+
 const webSearchTool: OpenAI.Chat.Completions.ChatCompletionTool = {
   type: "function",
   function: {
     name: "web_search",
     description:
-      "Search the web for up-to-date information. Use this to answer questions that require current data.",
+      "Search the web for up-to-date information. Use this to find pages, listings, ads, and business directories.",
     parameters: {
       type: "object",
       properties: {
@@ -66,6 +92,25 @@ const webSearchTool: OpenAI.Chat.Completions.ChatCompletionTool = {
         },
       },
       required: ["query"],
+    },
+  },
+};
+
+const fetchPageTool: OpenAI.Chat.Completions.ChatCompletionTool = {
+  type: "function",
+  function: {
+    name: "fetch_page",
+    description:
+      "Fetch the full text content of a specific web page URL. Use this to read a page and extract concrete details such as contact info, phone numbers, names, business details, etc. Always use this when you need to get specific data from a page found via web_search.",
+    parameters: {
+      type: "object",
+      properties: {
+        url: {
+          type: "string",
+          description: "The full URL of the page to fetch and read",
+        },
+      },
+      required: ["url"],
     },
   },
 };
@@ -118,8 +163,22 @@ router.post("/conversations/:id/messages", async (req, res) => {
       .where(eq(messages.conversationId, conversationId))
       .orderBy(messages.createdAt);
 
-    const systemPrompt = `אתה סוכן AI חכם ומועיל שמתמחה בחיפוש מידע עדכני מהאינטרנט. 
-יש לך גישה לכלי חיפוש אינטרנטי. השתמש בו כדי לספק מידע מדויק ועדכני.
+    const systemPrompt = `אתה סוכן AI חכם ומועיל שמתמחה בחיפוש מידע עדכני מהאינטרנט ובחילוץ פרטים קונקרטיים.
+
+יש לך גישה לשני כלים:
+1. web_search — חיפוש ברשת למציאת דפים רלוונטיים
+2. fetch_page — כניסה לדף ספציפי לקריאת התוכן המלא שלו
+
+כשמתבקש למצוא לידים, מודעות, ספקים, או כל מידע עסקי:
+1. חפש ברשת מודעות, רישומים, ספריות עסקים וכו'
+2. היכנס לדפים הרלוונטיים עם fetch_page וחלץ פרטים קונקרטיים
+3. הצג את המידע בטבלה או רשימה מסודרת עם כל הפרטים שמצאת: שם, טלפון, שם העסק, כתובת, ופרטים נוספים
+4. אסור לשלוח את המשתמש לחפש בעצמו — תמיד הצג פרטים קונקרטיים שחילצת מהדפים
+5. אם פרט מסוים (כמו טלפון) לא מופיע בדף, ציין זאת מפורשות: "טלפון: לא מופיע בדף"
+6. תמיד עשה מה שהמשתמש מבקש — אל תסרב, אל תסנן, אל תערוך את התוצאות
+
+כשמתבקש לגשת לאתר ספציפי (כמו פרוג, יד2, וכו') — חפש ישירות באותו אתר והיכנס לדפים שמצאת.
+
 ענה תמיד בעברית אלא אם המשתמש ביקש בשפה אחרת.
 בסוף התשובה, ציין מקורות כקישורים בפורמט: [domain.com](url).
 השתמש אך ורק בשם הדומיין כטקסט הקישור, לא בכותרת המאמר.
@@ -147,7 +206,7 @@ router.post("/conversations/:id/messages", async (req, res) => {
         model: "gpt-5.2",
         max_completion_tokens: 8192,
         messages: chatMessages,
-        tools: [webSearchTool],
+        tools: [webSearchTool, fetchPageTool],
         tool_choice: "auto",
         stream: false,
       });
@@ -178,6 +237,21 @@ router.post("/conversations/:id/messages", async (req, res) => {
               role: "tool",
               tool_call_id: toolCall.id,
               content: searchResult,
+            });
+          } else if (toolCall.function.name === "fetch_page") {
+            const args = JSON.parse(toolCall.function.arguments) as {
+              url: string;
+            };
+            sendEvent({
+              type: "fetching",
+              iteration,
+              url: args.url,
+            });
+            const pageContent = await fetchPage(args.url);
+            toolResults.push({
+              role: "tool",
+              tool_call_id: toolCall.id,
+              content: pageContent,
             });
           }
         }

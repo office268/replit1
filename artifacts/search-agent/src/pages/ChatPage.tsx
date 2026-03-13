@@ -4,7 +4,7 @@ import { useGetOpenaiConversation } from "@workspace/api-client-react";
 import { useChatStream } from "@/hooks/use-chat-stream";
 import { MessageBubble } from "@/components/chat/MessageBubble";
 import { ChatInput } from "@/components/chat/ChatInput";
-import { Loader2, Search as SearchIcon } from "lucide-react";
+import { Loader2, Search as SearchIcon, FileText } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { motion, AnimatePresence } from "framer-motion";
 
@@ -84,9 +84,17 @@ export function ChatPage({ hideMobileHeader }: ChatPageProps) {
                     className="max-w-4xl mx-auto w-full px-4"
                   >
                     <div className="flex items-center gap-3 px-4 py-2 bg-primary/10 text-primary border border-primary/20 rounded-xl w-fit mr-14">
-                      <SearchIcon className="w-4 h-4 animate-spin-slow" />
+                      {searchStatus.type === "fetching" ? (
+                        <FileText className="w-4 h-4 animate-pulse" />
+                      ) : (
+                        <SearchIcon className="w-4 h-4 animate-spin-slow" />
+                      )}
                       <span className="text-sm font-medium">
-                        מחפש ברשת (סיבוב {searchStatus.iteration}/5): <span className="opacity-80">{searchStatus.query}</span>
+                        {searchStatus.type === "fetching" ? (
+                          <>קורא דף (סיבוב {searchStatus.iteration}/5): <span className="opacity-80 dir-ltr inline-block">{searchStatus.url}</span></>
+                        ) : (
+                          <>מחפש ברשת (סיבוב {searchStatus.iteration}/5): <span className="opacity-80">{searchStatus.query}</span></>
+                        )}
                       </span>
                     </div>
                   </motion.div>

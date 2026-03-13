@@ -6,8 +6,10 @@ import {
 } from '@workspace/api-client-react';
 
 export type SearchStatus = {
+  type: "searching" | "fetching";
   iteration: number;
-  query: string;
+  query?: string;
+  url?: string;
 };
 
 export type SearchParams = {
@@ -27,7 +29,6 @@ export function useChatStream(conversationId: number) {
     setStreamingText('');
     setSearchStatus(null);
 
-    // Optimistically update UI
     const convKey = getGetOpenaiConversationQueryKey(conversationId);
     
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -80,7 +81,9 @@ export function useChatStream(conversationId: number) {
           try {
             const data = JSON.parse(dataStr);
             if (data.type === 'searching') {
-              setSearchStatus({ iteration: data.iteration, query: data.query });
+              setSearchStatus({ type: "searching", iteration: data.iteration, query: data.query });
+            } else if (data.type === 'fetching') {
+              setSearchStatus({ type: "fetching", iteration: data.iteration, url: data.url });
             } else if (data.content) {
               setSearchStatus(null);
               accumulatedText += data.content;
@@ -98,7 +101,6 @@ export function useChatStream(conversationId: number) {
     } finally {
       setIsStreaming(false);
       setSearchStatus(null);
-      // Invalidate to fetch the final persisted message from DB
       queryClient.invalidateQueries({ queryKey: convKey });
       queryClient.invalidateQueries({ queryKey: getListOpenaiMessagesQueryKey(conversationId) });
     }

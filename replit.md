@@ -101,6 +101,11 @@ React + Vite frontend for the AI search agent. Hebrew RTL interface with chat UI
   - Search depth (basic/advanced)
 - These params are sent in the POST body to the messages endpoint and forwarded to Tavily API.
 - Uses `framer-motion` for settings panel animation.
+- **ReAct agent has two tools:**
+  - `web_search` — searches via Tavily Search API
+  - `fetch_page` — enters a specific URL and reads full content via Tavily Extract API (for extracting concrete leads, phone numbers, etc.)
+- System prompt instructs the agent to extract concrete details (name, phone, business) and never send users to search themselves.
+- Frontend shows "קורא דף..." indicator when the agent is reading a specific page.
 
 ### `scripts` (`@workspace/scripts`)
 
