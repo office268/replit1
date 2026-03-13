@@ -107,6 +107,21 @@ React + Vite frontend for the AI search agent. Hebrew RTL interface with chat UI
 - System prompt instructs the agent to extract concrete details (name, phone, business) and never send users to search themselves.
 - Frontend shows "קורא דף..." indicator when the agent is reading a specific page.
 
+### `artifacts/leads-finder` — Python/Streamlit Leads Finder
+
+Standalone Python/Streamlit app for finding bat mitzvah photography leads from prog.co.il.
+
+- **Port:** 5000 (webview workflow)
+- **File:** `artifacts/leads-finder/app.py`
+- **Stack:** Tavily (search) → Firecrawl (scraping) → OpenAI gpt-4o-mini (extraction) → Streamlit UI
+- **Pipeline:**
+  1. Tavily searches prog.co.il for recent customer requests (last N days)
+  2. Firecrawl scrapes each URL to get clean Markdown content
+  3. OpenAI extracts: name, event date, location, phone, email, post date
+  4. Filters out: photographer ads (not customers), past-date events
+- **Secrets needed:** `TAVILY_API_KEY`, `FIRECRAWL_API_KEY`, `AI_INTEGRATIONS_OPENAI_API_KEY`
+- **Config:** `.streamlit/config.toml` sets headless mode on port 5000
+
 ### `scripts` (`@workspace/scripts`)
 
 Utility scripts package. Each script is a `.ts` file in `src/` with a corresponding npm script in `package.json`. Run scripts via `pnpm --filter @workspace/scripts run <script>`. Scripts can import any workspace package (e.g., `@workspace/db`) by adding it as a dependency in `scripts/package.json`.

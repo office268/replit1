@@ -1,0 +1,12 @@
+[project]
+name = "repl-nix-workspace"
+version = "0.1.0"
+description = "Add your description here"
+requires-python = ">=3.11"
+dependencies = [
+    "firecrawl-py>=4.19.0",
+    "openai>=2.26.0",
+    "pandas>=2.3.3",
+    "streamlit>=1.55.0",
+    "tavily-python>=0.7.23",
+]
