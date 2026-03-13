@@ -2,7 +2,7 @@ import os
 import json
 import streamlit as st
 import pandas as pd
-from datetime import datetime
+from datetime import datetime, date
 
 st.set_page_config(
     page_title="מאתר לידים — צלמות בת מצווה",
@@ -113,6 +113,7 @@ def extract_lead(content, url):
             ],
             max_tokens=400,
             temperature=0,
+            response_format={"type": "json_object"},
         )
         raw = response.choices[0].message.content.strip()
         if not raw:
@@ -122,10 +123,20 @@ def extract_lead(content, url):
             return None
         if isinstance(data, dict) and data.get("result") is None and len(data) == 1:
             return None
-        if isinstance(data, dict) and data.get("שם_לקוח"):
-            data["קישור"] = url
-            return data
-        return None
+        if not isinstance(data, dict) or not data.get("שם_לקוח"):
+            return None
+        event_date_str = data.get("תאריך_אירוע", "")
+        if event_date_str:
+            for fmt in ("%d/%m/%Y", "%d.%m.%Y", "%Y-%m-%d"):
+                try:
+                    event_dt = datetime.strptime(event_date_str, fmt).date()
+                    if event_dt < date.today():
+                        return None
+                    break
+                except ValueError:
+                    continue
+        data["קישור"] = url
+        return data
     except json.JSONDecodeError:
         return None
     except Exception as e:
