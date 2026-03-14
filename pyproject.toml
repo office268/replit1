@@ -10,3 +10,12 @@ dependencies = [
     "streamlit>=1.55.0",
     "tavily-python>=0.7.23",
 ]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0.0",
+    "pytest-mock>=3.14.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["artifacts/leads-finder/tests"]
